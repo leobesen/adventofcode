@@ -41,8 +41,8 @@ func mapNumbersOccurrences(numbers []int) map[int]int {
 	return occurrences
 }
 
-// topNOccurrences takes a map of integer occurrences and an integer n, and returns a slice of the top n occurrences sorted by count in descending order.
-func topNOccurrences(occurrences map[int]int, n int) []idCount {
+// topNOccurrences takes a map of integer occurrences and an integer n, and returns two slices of idCount structs: the top n most common occurrences and the top n least common occurrences.
+func topNOccurrences(occurrences map[int]int, n int) ([]idCount, []idCount) {
 	pairs := make([]idCount, 0, len(occurrences))
 	for id, count := range occurrences {
 		pairs = append(pairs, idCount{id: id, count: count})
@@ -53,7 +53,10 @@ func topNOccurrences(occurrences map[int]int, n int) []idCount {
 	if n > len(pairs) {
 		n = len(pairs)
 	}
-	return pairs[:n]
+	pairsLen := len(pairs)
+	mostCommon := pairs[:n]
+	leastCommon := pairs[pairsLen-n:]
+	return mostCommon, leastCommon
 }
 
 // main is the entry point of the program. It reads a file containing numbers, counts their occurrences, and prints the top N occurrences along with their product.
@@ -78,15 +81,21 @@ func main() {
 	amount := len(numbers)
 	fmt.Printf("Amount of numbers: %d\n", amount)
 	occurrences := mapNumbersOccurrences(numbers)
-	topOccurrences := topNOccurrences(occurrences, topCount)
-	if len(topOccurrences) != topCount {
-		fmt.Fprintf(os.Stderr, "not enough unique numbers to find top %d occurrences\n", topCount)
+	mostCommon, leastCommon := topNOccurrences(occurrences, topCount)
+	if len(mostCommon) != topCount {
+		fmt.Fprintf(os.Stderr, "not enough unique numbers to find most common %d occurrences\n", topCount)
 		os.Exit(1)
 	}
-	fmt.Printf("Top %d occurrences: %v\n", topCount, topOccurrences)
+	fmt.Printf("Most common %d occurrences: %v\n", topCount, mostCommon)
+	fmt.Printf("Least common %d occurrences: %v\n", topCount, leastCommon)
 	product := 1
-	for _, pair := range topOccurrences {
+	for _, pair := range mostCommon {
 		product *= pair.id
 	}
-	fmt.Printf("Product of top %d IDs: %d\n", topCount, product)
+	fmt.Printf("Product of most common %d IDs: %d\n", topCount, product)
+	product = 1
+	for _, pair := range leastCommon {
+		product *= pair.id
+	}
+	fmt.Printf("Product of least common %d IDs: %d\n", topCount, product)
 }
